@@ -24,7 +24,7 @@ function hookContext(getResponse: unknown, params: Record<string, unknown> = {})
 		getWorkflowStaticData: () => staticData,
 		getNodeParameter: (name: string, fallback?: unknown) => (name in all ? all[name] : fallback),
 		getCredentials: async () => ({ server: 'https://s.test/', apiKey: 'K', apiToken: '' }),
-		getNode: () => ({ id: '1', name: 'WAME Trigger', type: 'n8n-nodes-wame.wameTrigger', typeVersion: 1, position: [0, 0], parameters: {} }),
+		getNode: () => ({ id: '1', name: 'WAME Trigger', type: '@wame.api/n8n-nodes-wame.wameTrigger', typeVersion: 1, position: [0, 0], parameters: {} }),
 		helpers: { httpRequestWithAuthentication: http },
 	};
 	return { ctx: ctx as unknown as IHookFunctions, http, staticData };

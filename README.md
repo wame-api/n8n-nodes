@@ -1,4 +1,4 @@
-# n8n-nodes-wame
+# @wame.api/n8n-nodes-wame
 
 Official n8n nodes for the [WAME API](https://wame.api.br): send and receive **WhatsApp, Instagram Direct, Messenger and Telegram** messages from n8n, with a trigger that registers its own webhook.
 
@@ -8,7 +8,7 @@ WAME runs the WhatsApp connection for you, either through the official Meta Clou
 
 ## Installation
 
-In n8n, go to **Settings → Community Nodes → Install** and enter `n8n-nodes-wame`.
+In n8n, go to **Settings → Community Nodes → Install** and enter `@wame.api/n8n-nodes-wame`.
 
 See the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/) for self-hosted installs.
 
@@ -77,7 +77,7 @@ Turn on **Ignore Messages Sent by Me** so a bot does not answer its own messages
 
 Nós oficiais do n8n para a [WAME API](https://wame.api.br). Com eles você envia e recebe mensagens de **WhatsApp, Instagram, Messenger e Telegram**, e o gatilho cadastra o próprio webhook.
 
-- **Instalação:** Settings → Community Nodes → Install → `n8n-nodes-wame`.
+- **Instalação:** Settings → Community Nodes → Install → `@wame.api/n8n-nodes-wame`.
 - **Credencial:** servidor (`https://server.wame.api.br`) e a key da instância, que fica no painel da WAME.
 - **WAME:**
   - envia texto, mídia, botões, lista, localização e reação;
