@@ -25,7 +25,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/wame-api/n8n-nodes-wame.git"
+    "url": "https://github.com/wame-api/n8n-nodes.git"
   },
   "scripts": {
     "build": "n8n-node build",
