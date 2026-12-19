@@ -14,7 +14,14 @@ function fakeContext(items: Item[], opts: { response?: unknown; error?: unknown;
 		getCredentials: async () => ({ server: 'https://s.test/', apiKey: 'K', apiToken: '' }),
 		getNode: () => ({ id: '1', name: 'WAME', type: '@wame-api/n8n-nodes-wame.wame', typeVersion: 1, position: [0, 0], parameters: {} }),
 		continueOnFail: () => Boolean(opts.continueOnFail),
-		helpers: { httpRequestWithAuthentication: http },
+		helpers: {
+			httpRequestWithAuthentication: http,
+			prepareBinaryData: jest.fn(async (data: Buffer, fileName?: string, mimeType?: string) => ({
+				data: data.toString('base64'),
+				fileName,
+				mimeType,
+			})),
+		},
 	};
 	return { ctx: ctx as unknown as IExecuteFunctions, http };
 }
@@ -65,6 +72,27 @@ describe('Wame node', () => {
 		await new Wame().execute.call(ctx);
 		expect(http.mock.calls[0][1].body.buttons).toEqual([{ type: 'quick_reply', id: 'a', text: 'A' }]);
 		expect(http.mock.calls[1][1].body.sections).toEqual([{ title: 'S', rows: [{ rowId: 'r', title: 'R' }] }]);
+	});
+
+	it('returns the QR code as a binary PNG so n8n can preview it', async () => {
+		const png = Buffer.from('fake-png');
+		const qrcode = `data:image/png;base64,${png.toString('base64')}`;
+		const { ctx } = fakeContext([{ resource: 'instance', operation: 'getQr' }], {
+			response: { status: 200, phoneConnected: false, qrcode },
+		});
+		const [[item]] = await new Wame().execute.call(ctx);
+		expect(item.json).toEqual({ status: 200, phoneConnected: false, qrcode });
+		expect(item.binary).toEqual({
+			qrcode: { data: png.toString('base64'), fileName: 'qrcode.png', mimeType: 'image/png' },
+		});
+	});
+
+	it('leaves the item without binary when the API returns no QR code', async () => {
+		const { ctx } = fakeContext([{ resource: 'instance', operation: 'getQr' }], {
+			response: { status: 200, phoneConnected: true },
+		});
+		const [[item]] = await new Wame().execute.call(ctx);
+		expect(item.binary).toBeUndefined();
 	});
 
 	it('sends query string for GET operations', async () => {

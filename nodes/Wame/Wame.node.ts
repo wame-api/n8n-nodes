@@ -77,7 +77,11 @@ export class Wame implements INodeType {
 					response !== null && typeof response === 'object' && !Array.isArray(response)
 						? (response as IDataObject)
 						: { result: response as IDataObject[keyof IDataObject] };
-				returnData.push({ json, pairedItem: { item: i } });
+				const item: INodeExecutionData = { json, pairedItem: { item: i } };
+				// O QR vem como data URL; como binário o n8n mostra a imagem no botão View do Output.
+				const png = resource === 'instance' && operation === 'getQr' ? pngFromDataUrl(json.qrcode) : undefined;
+				if (png) item.binary = { qrcode: await this.helpers.prepareBinaryData(png, 'qrcode.png', 'image/png') };
+				returnData.push(item);
 			} catch (error) {
 				const message = calling ? apiErrorMessage(error) : (error as Error).message;
 				if (this.continueOnFail()) {
@@ -95,6 +99,13 @@ export class Wame implements INodeType {
 
 		return [returnData];
 	}
+}
+
+/** `data:image/png;base64,...` → bytes do PNG; qualquer outra coisa → undefined. */
+function pngFromDataUrl(value: unknown): Buffer | undefined {
+	const prefix = 'data:image/png;base64,';
+	if (typeof value !== 'string' || !value.startsWith(prefix)) return undefined;
+	return Buffer.from(value.slice(prefix.length), 'base64');
 }
 
 /** `{ button: [...] }` → `[...]`; ausente ou vazio → `[]`. */
