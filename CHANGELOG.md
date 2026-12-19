@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Get QR Code devolve também o binário `qrcode` (qrcode.png): o Output do n8n mostra a imagem no botão View. Os campos JSON continuam iguais.
+
 ## 0.2.0
 
 - Pacote passa a se chamar `@wame-api/n8n-nodes-wame`. O escopo `@wame.api` tinha um ponto e o n8n separa o tipo do nó no primeiro ponto (`@wame.api/n8n-nodes-wame.wame` virava o pacote `@wame`): o nó aparecia no editor e falhava ao executar com "Unrecognized node type". Ver n8n-io/n8n#41041.
