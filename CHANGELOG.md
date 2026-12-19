@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- WAME Trigger: campo **Message Events to Include** separa o que chega pelo webhook de mensagens em Messages (padrão), Typing and Recording, Delivery and Read Status e Calls, Edits, Reactions and Deletions. Antes o "digitando" e os status disparavam o workflow junto com as mensagens.
+- Eventos de "digitando" saem com `from`, `presence` e `isGroup` prontos quando Simplify está ligado.
+
 ## 0.2.1
 
 - Get QR Code devolve também o binário `qrcode` (qrcode.png): o Output do n8n mostra a imagem no botão View. Os campos JSON continuam iguais.
