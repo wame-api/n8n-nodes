@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Pacote passa a se chamar `@wame-api/n8n-nodes-wame`. O escopo `@wame.api` tinha um ponto e o n8n separa o tipo do nó no primeiro ponto (`@wame.api/n8n-nodes-wame.wame` virava o pacote `@wame`): o nó aparecia no editor e falhava ao executar com "Unrecognized node type". Ver n8n-io/n8n#41041.
+
 ## 0.1.1
 
 - Pacote passa a se chamar `@wame.api/n8n-nodes-wame` e é publicado pelo GitHub Actions com npm provenance.

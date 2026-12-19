@@ -1,5 +1,5 @@
 {
-	"node": "@wame.api/n8n-nodes-wame.wame",
+	"node": "@wame-api/n8n-nodes-wame.wame",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Communication"],

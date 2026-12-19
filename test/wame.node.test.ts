@@ -12,7 +12,7 @@ function fakeContext(items: Item[], opts: { response?: unknown; error?: unknown;
 		getNodeParameter: (name: string, i: number, fallback?: unknown) =>
 			name in items[i] ? items[i][name] : fallback,
 		getCredentials: async () => ({ server: 'https://s.test/', apiKey: 'K', apiToken: '' }),
-		getNode: () => ({ id: '1', name: 'WAME', type: '@wame.api/n8n-nodes-wame.wame', typeVersion: 1, position: [0, 0], parameters: {} }),
+		getNode: () => ({ id: '1', name: 'WAME', type: '@wame-api/n8n-nodes-wame.wame', typeVersion: 1, position: [0, 0], parameters: {} }),
 		continueOnFail: () => Boolean(opts.continueOnFail),
 		helpers: { httpRequestWithAuthentication: http },
 	};
