@@ -1,6 +1,6 @@
 {
   "name": "@wame.api/n8n-nodes-wame",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "WAME API for n8n: send and receive WhatsApp, Instagram, Messenger and Telegram messages, with a trigger that registers its own webhook. Official (Meta Cloud API) and unofficial WhatsApp in one instance.",
   "license": "MIT",
   "homepage": "https://wame.api.br/n8n-bot-whatsapp-instagram-messenger",
