@@ -4,6 +4,7 @@ import metaText from './fixtures/meta-text.json';
 import metaGroupEcho from './fixtures/meta-group-echo.json';
 import metaStatus from './fixtures/meta-status.json';
 import metaPresence from './fixtures/meta-presence.json';
+import nativeLidImage from './fixtures/native-lid-image.json';
 
 const N8N = 'https://n8n.test/webhook/abc';
 const existing = {
@@ -114,9 +115,10 @@ describe('WameTrigger lifecycle', () => {
 	});
 });
 
-function webhookContext(body: unknown, params: Record<string, unknown>) {
+function webhookContext(body: unknown, params: Record<string, unknown>, apiKey = 'K') {
 	return {
 		getBodyData: () => body,
+		getCredentials: async () => ({ server: 'https://s.test/', apiKey, apiToken: '' }),
 		getNodeParameter: (name: string, fallback?: unknown) => (name in params ? params[name] : fallback),
 	} as unknown as IWebhookFunctions;
 }
@@ -160,6 +162,33 @@ describe('WameTrigger webhook()', () => {
 			raw: metaPresence,
 		});
 		expect(message.workflowData).toBeUndefined();
+	});
+
+	it('hides the instance key in the simplified fields and in the raw body', async () => {
+		const key = 'key-teste-1';
+		const body = JSON.parse(JSON.stringify(metaText).split('"K"').join(`"${key}"`));
+		const out = await new WameTrigger().webhook.call(webhookContext(body, { simplify: true }, key));
+		const json = JSON.stringify(out.workflowData);
+		expect(json).not.toContain(key);
+		expect(out.workflowData?.[0][0].json).toMatchObject({ instance: '…te-1', raw: { instance: '…te-1' } });
+	});
+
+	it('emits only the message types chosen, and every type when none is chosen', async () => {
+		const run = (body: unknown, messageTypes?: string[]) =>
+			new WameTrigger().webhook.call(webhookContext(body, { simplify: true, ...(messageTypes ? { messageTypes } : {}) }));
+		expect((await run(metaText, ['audio'])).workflowData).toBeUndefined();
+		expect((await run(nativeLidImage, ['audio'])).workflowData).toBeUndefined();
+		expect((await run(metaText, ['text', 'audio'])).workflowData).toHaveLength(1);
+		expect((await run(nativeLidImage, ['image'])).workflowData).toHaveLength(1);
+		expect((await run(nativeLidImage, [])).workflowData).toHaveLength(1);
+		expect((await run(nativeLidImage)).workflowData).toHaveLength(1);
+	});
+
+	it('applies the type filter only to messages, not to typing or statuses', async () => {
+		const typing = await new WameTrigger().webhook.call(
+			webhookContext(metaPresence, { simplify: true, include: ['typing'], messageTypes: ['text'] }),
+		);
+		expect(typing.workflowData).toHaveLength(1);
 	});
 
 	it('never filters connection or QR code events', async () => {

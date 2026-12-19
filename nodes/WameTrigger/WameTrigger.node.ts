@@ -11,8 +11,9 @@ import {
 	type IWebhookResponseData,
 	type JsonObject,
 } from 'n8n-workflow';
+import { redactKey } from '../Wame/redact';
 import { apiErrorMessage, baseUrl } from '../Wame/transport';
-import { eventCategory, simplifyPresence, type EventCategory } from './eventCategory';
+import { eventCategory, messageKind, simplifyPresence, type EventCategory, type MessageKind } from './eventCategory';
 import { simplifyEvent } from './simplify';
 import {
 	isRegistered,
@@ -118,6 +119,27 @@ export class WameTrigger implements INodeType {
 					'Which of the events that arrive with Message Received or Message Sent From the Phone start the workflow. Connection, QR code and group events are not filtered.',
 			},
 			{
+				displayName: 'Message Types',
+				name: 'messageTypes',
+				type: 'multiOptions',
+				options: [
+					{ name: 'Audio', value: 'audio', description: 'Audio files and voice notes' },
+					{ name: 'Button and List Replies', value: 'reply' },
+					{ name: 'Contact', value: 'contact' },
+					{ name: 'Document', value: 'document' },
+					{ name: 'Image', value: 'image' },
+					{ name: 'Location', value: 'location' },
+					{ name: 'Other', value: 'other', description: 'Polls and any type not listed here' },
+					{ name: 'Reaction', value: 'reaction' },
+					{ name: 'Sticker', value: 'sticker' },
+					{ name: 'Text', value: 'text' },
+					{ name: 'Video', value: 'video' },
+				],
+				default: [],
+				description:
+					'Which kinds of message start the workflow. Leave empty to receive every kind. Only applies to Messages.',
+			},
+			{
 				displayName: 'Simplify',
 				name: 'simplify',
 				type: 'boolean',
@@ -176,7 +198,8 @@ export class WameTrigger implements INodeType {
 	};
 
 	async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
-		const body = this.getBodyData() as IDataObject;
+		const credentials = await this.getCredentials('wameApi');
+		const body = redactKey(this.getBodyData() as IDataObject, String(credentials.apiKey));
 		const simplify = this.getNodeParameter('simplify', true) as boolean;
 		const ignoreFromMe = this.getNodeParameter('ignoreFromMe', false) as boolean;
 		const include = this.getNodeParameter('include', ['message']) as EventCategory[];
@@ -185,6 +208,10 @@ export class WameTrigger implements INodeType {
 
 		const simple = simplifyEvent(body);
 		if (ignoreFromMe && simple?.fromMe) return {};
+		const messageTypes = this.getNodeParameter('messageTypes', []) as MessageKind[];
+		if (category === 'message' && simple && messageTypes.length && !messageTypes.includes(messageKind(simple.type))) {
+			return {};
+		}
 		if (!simplify) return { workflowData: [[{ json: body }]] };
 		const ready = simple ?? simplifyPresence(body);
 		return { workflowData: [[{ json: ready ? { ...ready, raw: body } : { raw: body } }]] };

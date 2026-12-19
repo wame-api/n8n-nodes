@@ -1,4 +1,4 @@
-import { eventCategory, simplifyPresence } from '../nodes/WameTrigger/eventCategory';
+import { eventCategory, messageKind, simplifyPresence } from '../nodes/WameTrigger/eventCategory';
 import metaText from './fixtures/meta-text.json';
 import metaStatus from './fixtures/meta-status.json';
 import metaPresence from './fixtures/meta-presence.json';
@@ -67,5 +67,36 @@ describe('simplifyPresence', () => {
 	it('returns null for events that are not presence', () => {
 		expect(simplifyPresence(metaText)).toBeNull();
 		expect(simplifyPresence(nativeText)).toBeNull();
+	});
+});
+
+describe('messageKind', () => {
+	it('groups the type names of both formats into the options the user picks', () => {
+		const cases: Array<[string, string]> = [
+			['text', 'text'],
+			['image', 'image'],
+			['instantImage', 'image'],
+			['video', 'video'],
+			['ptv', 'video'],
+			['audio', 'audio'],
+			['document', 'document'],
+			['documentWithCaption', 'document'],
+			['sticker', 'sticker'],
+			['location', 'location'],
+			['liveLocation', 'location'],
+			['contact', 'contact'],
+			['contacts', 'contact'],
+			['contactsArray', 'contact'],
+			['interactive', 'reply'],
+			['button', 'reply'],
+			['buttonsResponse', 'reply'],
+			['listResponse', 'reply'],
+			['templateButtonReply', 'reply'],
+			['interactiveResponse', 'reply'],
+			['reaction', 'reaction'],
+			['unsupported', 'other'],
+			['poll', 'other'],
+		];
+		for (const [type, kind] of cases) expect([type, messageKind(type)]).toEqual([type, kind]);
 	});
 });

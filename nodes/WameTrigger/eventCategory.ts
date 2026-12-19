@@ -91,3 +91,47 @@ export function simplifyPresence(body: unknown): PresenceEvent | null {
 		isGroup: data.isGroup === true,
 	};
 }
+
+export type MessageKind =
+	| 'text'
+	| 'image'
+	| 'video'
+	| 'audio'
+	| 'document'
+	| 'sticker'
+	| 'location'
+	| 'contact'
+	| 'reply'
+	| 'reaction'
+	| 'other';
+
+// Os dois formatos nomeiam o mesmo tipo de jeitos diferentes (nativo: `imageMessage` sem o
+// sufixo, `ptv`, `listResponse`; Meta: `contacts`, `interactive`, `button`).
+const KINDS: Record<string, MessageKind> = {
+	text: 'text',
+	image: 'image',
+	instantImage: 'image',
+	video: 'video',
+	ptv: 'video',
+	audio: 'audio',
+	document: 'document',
+	documentWithCaption: 'document',
+	sticker: 'sticker',
+	location: 'location',
+	liveLocation: 'location',
+	contact: 'contact',
+	contacts: 'contact',
+	contactsArray: 'contact',
+	interactive: 'reply',
+	button: 'reply',
+	buttonsResponse: 'reply',
+	listResponse: 'reply',
+	templateButtonReply: 'reply',
+	interactiveResponse: 'reply',
+	reaction: 'reaction',
+};
+
+/** `type` do evento simplificado → a opção que o usuário marca em Message Types. */
+export function messageKind(type: string): MessageKind {
+	return KINDS[type] ?? 'other';
+}

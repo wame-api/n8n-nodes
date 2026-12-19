@@ -12,6 +12,7 @@ import {
 } from 'n8n-workflow';
 import { fieldProperties, operationProperties, PARAMS, resourceProperty } from './descriptions';
 import { buildRequest } from './request';
+import { redactKey } from './redact';
 import { apiErrorMessage, baseUrl, originalError } from './transport';
 
 /**
@@ -73,10 +74,12 @@ export class Wame implements INodeType {
 				const response: unknown = await this.helpers.httpRequestWithAuthentication.call(this, 'wameApi', options);
 				calling = false;
 
-				const json =
+				const json = redactKey(
 					response !== null && typeof response === 'object' && !Array.isArray(response)
 						? (response as IDataObject)
-						: { result: response as IDataObject[keyof IDataObject] };
+						: { result: response as IDataObject[keyof IDataObject] },
+					String(credentials.apiKey),
+				);
 				const item: INodeExecutionData = { json, pairedItem: { item: i } };
 				// O QR vem como data URL; como binário o n8n mostra a imagem no botão View do Output.
 				const png = resource === 'instance' && operation === 'getQr' ? pngFromDataUrl(json.qrcode) : undefined;

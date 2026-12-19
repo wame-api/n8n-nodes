@@ -3,7 +3,7 @@ import { Wame } from '../nodes/Wame/Wame.node';
 
 type Item = Record<string, unknown>;
 
-function fakeContext(items: Item[], opts: { response?: unknown; error?: unknown; continueOnFail?: boolean } = {}) {
+function fakeContext(items: Item[], opts: { response?: unknown; error?: unknown; continueOnFail?: boolean; apiKey?: string } = {}) {
 	const http = jest.fn();
 	if (opts.error) http.mockRejectedValue(opts.error);
 	else http.mockResolvedValue(opts.response ?? { status: 200 });
@@ -11,7 +11,7 @@ function fakeContext(items: Item[], opts: { response?: unknown; error?: unknown;
 		getInputData: () => items.map(() => ({ json: {} })),
 		getNodeParameter: (name: string, i: number, fallback?: unknown) =>
 			name in items[i] ? items[i][name] : fallback,
-		getCredentials: async () => ({ server: 'https://s.test/', apiKey: 'K', apiToken: '' }),
+		getCredentials: async () => ({ server: 'https://s.test/', apiKey: opts.apiKey ?? 'K', apiToken: '' }),
 		getNode: () => ({ id: '1', name: 'WAME', type: '@wame-api/n8n-nodes-wame.wame', typeVersion: 1, position: [0, 0], parameters: {} }),
 		continueOnFail: () => Boolean(opts.continueOnFail),
 		helpers: {
@@ -85,6 +85,19 @@ describe('Wame node', () => {
 		expect(item.binary).toEqual({
 			qrcode: { data: png.toString('base64'), fileName: 'qrcode.png', mimeType: 'image/png' },
 		});
+	});
+
+	it('hides the instance key in the output, keeping the QR code binary', async () => {
+		const key = 'key-teste-1';
+		const png = Buffer.from('fake-png');
+		const { ctx } = fakeContext([{ resource: 'instance', operation: 'getQr' }], {
+			response: { status: 200, image: `https://s.test/assets/${key}_qrcode.png`, qrcode: `data:image/png;base64,${png.toString('base64')}` },
+			apiKey: key,
+		});
+		const [[item]] = await new Wame().execute.call(ctx);
+		expect(JSON.stringify(item.json)).not.toContain(key);
+		expect(item.json.image).toBe('https://s.test/assets/…te-1_qrcode.png');
+		expect(item.binary?.qrcode).toBeDefined();
 	});
 
 	it('leaves the item without binary when the API returns no QR code', async () => {
