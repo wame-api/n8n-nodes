@@ -3,6 +3,7 @@ import { WameTrigger } from '../nodes/WameTrigger/WameTrigger.node';
 import metaText from './fixtures/meta-text.json';
 import metaGroupEcho from './fixtures/meta-group-echo.json';
 import metaStatus from './fixtures/meta-status.json';
+import metaPresence from './fixtures/meta-presence.json';
 
 const N8N = 'https://n8n.test/webhook/abc';
 const existing = {
@@ -131,9 +132,40 @@ describe('WameTrigger webhook()', () => {
 		expect(out.workflowData).toEqual([[{ json: metaText }]]);
 	});
 
-	it('still emits events that are not messages', async () => {
-		const out = await new WameTrigger().webhook.call(webhookContext(metaStatus, { simplify: true, ignoreFromMe: false }));
+	it('emits delivery statuses only when they are included', async () => {
+		const out = await new WameTrigger().webhook.call(
+			webhookContext(metaStatus, { simplify: true, ignoreFromMe: false, include: ['message', 'status'] }),
+		);
 		expect(out.workflowData).toEqual([[{ json: { raw: metaStatus } }]]);
+	});
+
+	it('only emits messages by default, skipping typing and delivery statuses', async () => {
+		const status = await new WameTrigger().webhook.call(webhookContext(metaStatus, { simplify: true }));
+		const typing = await new WameTrigger().webhook.call(webhookContext(metaPresence, { simplify: true }));
+		const message = await new WameTrigger().webhook.call(webhookContext(metaText, { simplify: true }));
+		expect(status.workflowData).toBeUndefined();
+		expect(typing.workflowData).toBeUndefined();
+		expect(message.workflowData).toHaveLength(1);
+	});
+
+	it('emits only typing when only typing is included, with ready-to-use fields', async () => {
+		const typing = await new WameTrigger().webhook.call(webhookContext(metaPresence, { simplify: true, include: ['typing'] }));
+		const message = await new WameTrigger().webhook.call(webhookContext(metaText, { simplify: true, include: ['typing'] }));
+		expect(typing.workflowData?.[0][0].json).toEqual({
+			provider: 'whatsapp',
+			instance: 'K',
+			from: '5511999999999',
+			presence: 'composing',
+			isGroup: false,
+			raw: metaPresence,
+		});
+		expect(message.workflowData).toBeUndefined();
+	});
+
+	it('never filters connection or QR code events', async () => {
+		const connection = { instance: 'K', type: 'connection', data: { connection: 'open' } };
+		const out = await new WameTrigger().webhook.call(webhookContext(connection, { simplify: true, include: ['typing'] }));
+		expect(out.workflowData).toEqual([[{ json: { raw: connection } }]]);
 	});
 
 	it('skips messages sent by the instance itself when asked to', async () => {

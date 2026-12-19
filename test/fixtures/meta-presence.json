@@ -1,0 +1,11 @@
+{
+  "object": "wame",
+  "provider": "whatsapp",
+  "instance": "K",
+  "official": false,
+  "entry": [{ "id": "0", "changes": [{ "field": "presence", "value": {
+    "messaging_product": "whatsapp",
+    "metadata": { "display_phone_number": "5566997145103", "phone_number_id": "K" },
+    "presence": { "wa_id": "5511999999999", "status": "composing" }
+  } }] }]
+}

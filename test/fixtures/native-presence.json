@@ -1,0 +1,10 @@
+{
+  "instance": "K",
+  "provider": "whatsapp",
+  "type": "presence",
+  "data": {
+    "isGroup": false,
+    "id": "5511999999999@s.whatsapp.net",
+    "presences": { "5511999999999@s.whatsapp.net": { "lastKnownPresence": "recording" } }
+  }
+}

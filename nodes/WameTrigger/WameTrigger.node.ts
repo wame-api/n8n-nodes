@@ -12,6 +12,7 @@ import {
 	type JsonObject,
 } from 'n8n-workflow';
 import { apiErrorMessage, baseUrl } from '../Wame/transport';
+import { eventCategory, simplifyPresence, type EventCategory } from './eventCategory';
 import { simplifyEvent } from './simplify';
 import {
 	isRegistered,
@@ -88,6 +89,35 @@ export class WameTrigger implements INodeType {
 				default: ['webhookMessage'],
 			},
 			{
+				displayName: 'Message Events to Include',
+				name: 'include',
+				type: 'multiOptions',
+				options: [
+					{
+						name: 'Calls, Edits, Reactions and Deletions',
+						value: 'update',
+					},
+					{
+						name: 'Delivery and Read Status',
+						value: 'status',
+						description: 'Sent, delivered, read and failed',
+					},
+					{
+						name: 'Messages',
+						value: 'message',
+						description: 'Text, media, buttons, lists and locations',
+					},
+					{
+						name: 'Typing and Recording',
+						value: 'typing',
+						description: 'When the contact is typing or recording audio',
+					},
+				],
+				default: ['message'],
+				description:
+					'Which of the events that arrive with Message Received or Message Sent From the Phone start the workflow. Connection, QR code and group events are not filtered.',
+			},
+			{
 				displayName: 'Simplify',
 				name: 'simplify',
 				type: 'boolean',
@@ -149,10 +179,14 @@ export class WameTrigger implements INodeType {
 		const body = this.getBodyData() as IDataObject;
 		const simplify = this.getNodeParameter('simplify', true) as boolean;
 		const ignoreFromMe = this.getNodeParameter('ignoreFromMe', false) as boolean;
-		const simple = simplifyEvent(body);
+		const include = this.getNodeParameter('include', ['message']) as EventCategory[];
+		const category = eventCategory(body);
+		if (category && !include.includes(category)) return {};
 
+		const simple = simplifyEvent(body);
 		if (ignoreFromMe && simple?.fromMe) return {};
 		if (!simplify) return { workflowData: [[{ json: body }]] };
-		return { workflowData: [[{ json: simple ? { ...simple, raw: body } : { raw: body } }]] };
+		const ready = simple ?? simplifyPresence(body);
+		return { workflowData: [[{ json: ready ? { ...ready, raw: body } : { raw: body } }]] };
 	}
 }
