@@ -1,0 +1,9 @@
+{
+  "object": "wame",
+  "provider": "whatsapp",
+  "instance": "K",
+  "official": true,
+  "entry": [{ "id": "0", "changes": [{ "field": "messages", "value": {
+    "statuses": [{ "id": "wamid.1", "status": "delivered", "recipient_id": "5511999999999" }]
+  } }] }]
+}

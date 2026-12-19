@@ -1,0 +1,14 @@
+{
+  "instance": "K",
+  "type": "message",
+  "data": {
+    "messageId": "3EB0A2",
+    "from": "1234567@lid",
+    "me": true,
+    "phoneNumber": "5511999999999",
+    "isGroup": false,
+    "messageType": "imageMessage",
+    "msgContent": { "imageMessage": { "caption": "segue a nota" } },
+    "pushName": "unknown"
+  }
+}

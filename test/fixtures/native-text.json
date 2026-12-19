@@ -1,0 +1,14 @@
+{
+  "instance": "K",
+  "type": "message",
+  "data": {
+    "messageId": "3EB0A1",
+    "from": "5511999999999",
+    "me": false,
+    "phoneNumber": "5511999999999",
+    "isGroup": false,
+    "messageType": "conversation",
+    "msgContent": { "conversation": "Bom dia" },
+    "pushName": "João"
+  }
+}

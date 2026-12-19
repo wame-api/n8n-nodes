@@ -1,0 +1,73 @@
+{
+  "name": "n8n-nodes-wame",
+  "version": "0.1.0",
+  "description": "WAME API for n8n: send and receive WhatsApp, Instagram, Messenger and Telegram messages, with a trigger that registers its own webhook. Official (Meta Cloud API) and unofficial WhatsApp in one instance.",
+  "license": "MIT",
+  "homepage": "https://wame.api.br/n8n-bot-whatsapp-instagram-messenger",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "whatsapp",
+    "whatsapp-api",
+    "whatsapp-cloud-api",
+    "instagram",
+    "messenger",
+    "telegram",
+    "wame",
+    "chatbot",
+    "ai-agent",
+    "evolution-api-alternative",
+    "whatsapp-web-js-alternative"
+  ],
+  "author": {
+    "name": "Raphael Serafim",
+    "email": "raphaelvserafim@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wame-api/n8n-nodes-wame.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "jest"
+  },
+  "files": [
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/WameApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Wame/Wame.node.js",
+      "dist/nodes/WameTrigger/WameTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "@types/jest": "^29.5.14",
+    "eslint": "9.32.0",
+    "jest": "^29.7.0",
+    "n8n-workflow": "^2.16.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "publishConfig": {
+    "provenance": true,
+    "access": "public"
+  }
+}

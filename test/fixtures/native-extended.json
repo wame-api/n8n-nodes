@@ -1,0 +1,14 @@
+{
+  "instance": "K",
+  "provider": "whatsapp",
+  "type": "message",
+  "data": {
+    "messageId": "3EB0A3",
+    "from": "1203630@g.us",
+    "me": false,
+    "isGroup": true,
+    "messageType": "extendedTextMessage",
+    "msgContent": { "extendedTextMessage": { "text": "link https://x.com" } },
+    "pushName": "Ana"
+  }
+}

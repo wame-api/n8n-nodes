@@ -1,0 +1,10 @@
+{
+  "object": "wame",
+  "provider": "whatsapp",
+  "instance": "K",
+  "official": false,
+  "entry": [{ "id": "0", "changes": [{ "field": "messages", "value": {
+    "contacts": [{ "profile": { "name": "Maria" }, "wa_id": "5511999999999" }],
+    "messages": [{ "from": "5511999999999", "chat_type": "individual", "id": "wamid.1", "timestamp": "1731240000", "type": "text", "text": { "body": "Oi, quero um orçamento" } }]
+  } }] }]
+}

@@ -1,0 +1,10 @@
+{
+	"node": "n8n-nodes-wame.wameTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://wame.api.br/docs/webhooks" }],
+		"credentialDocumentation": [{ "url": "https://wame.api.br/docs" }]
+	}
+}

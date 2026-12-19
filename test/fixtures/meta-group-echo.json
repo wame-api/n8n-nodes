@@ -1,0 +1,9 @@
+{
+  "object": "wame",
+  "provider": "whatsapp",
+  "instance": "K",
+  "entry": [{ "id": "0", "changes": [{ "field": "messages", "value": {
+    "contacts": [{ "wa_id": "5511999999999" }],
+    "messages": [{ "from": "5511999999999", "chat_type": "group", "group_id": "1203630@g.us", "id": "wamid.2", "type": "image", "image": { "caption": "foto do pedido" }, "from_me": true }]
+  } }] }]
+}
